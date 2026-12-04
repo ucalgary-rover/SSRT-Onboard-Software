@@ -18,6 +18,7 @@
 // TransducerM communication library instantiation:
 
 #define BAUD_RATE 115200
+#define F_C 0
 
 class IMUSensor : public SensorBase {
     struct IMUData {
@@ -25,7 +26,8 @@ class IMUSensor : public SensorBase {
         float pitch;
         float yaw;
         float heading_deg;
-        float speed;
+        float speedX;
+        float speedY;
     };
 
 private:
@@ -33,7 +35,7 @@ private:
     EasyProfile eP;
 
     float random_value(float max, float min);
-
+    
 protected:
     void sensor_loop() override;
 
@@ -51,13 +53,24 @@ public:
     void generate_data(IMUData& data);
 
     // methods to be used inside of the read functions
+
+    void RPY_MAG_requests(IMUData& data, serialib& serial);
+
     void RPY_request(IMUData& data, serialib& serial);
 
     void MAG_request(IMUData& data, serialib& serial);
 
-    void parse_data(IMUData& data, char* rxData, int rxSize, bool RPY);
+    int parse_data(double* data, char* rxData, int rxSize, EP_CMD_TYPE_ wanted);
+    
+    void read_data(serialib& serial, IMUData& data, double* acc, double* vel);
 
-    void read_data(serialib& serial, IMUData& data);
+    std::chrono::time_point<std::chrono::steady_clock> ACC_filtered(serialib& serial, double* data); //fills an array with x,y,z acceleration, removes gravity
+    
+    void xyzPosition(serialib& serial, double* acc, IMUData& vel); 
+
+    void print_distance_travelled(int acc);
+    
+    void request_pattern(serialib& serial, EP_CMD_TYPE_ request_type, double* data);
 };
 
 #endif

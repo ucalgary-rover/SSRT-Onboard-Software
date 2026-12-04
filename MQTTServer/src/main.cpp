@@ -119,7 +119,7 @@ int main(int argc, char* argv[]) {
             try {
                 mqtt.publish(topic, payload, length);
                 std::lock_guard<std::mutex> lock(cout_mutex);
-                std::cout << "Published " << length << " bytes to " << topic << std::endl;
+                // std::cout << "Published " << length << " bytes to " << topic << std::endl;
             } catch (const std::exception& e) {
                 std::lock_guard<std::mutex> lock(cout_mutex);
                 std::cerr << "Publish error: " << e.what() << std::endl;
@@ -133,6 +133,7 @@ int main(int argc, char* argv[]) {
         //   std::chrono::milliseconds(500)));
         sensors.push_back(
         std::make_unique<IMUSensor>(env_values["IMU_TOPIC"], std::chrono::milliseconds(100)));
+
         sensors.push_back(std::make_unique<GnssSensor>(env_values["GNSS_TOPIC"],
                                                        std::chrono::milliseconds(2000)));
 
